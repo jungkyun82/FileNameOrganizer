@@ -64,6 +64,22 @@ class MainWindow:
         self.file_listbox.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
 
+        # Ctrl+click already toggles individual items via tkinter's default
+        # Listbox bindings (Windows/Linux). macOS conventionally uses
+        # Command+click for the same thing, which tkinter has no built-in
+        # binding for, so it's added explicitly here.
+        self.file_listbox.bind("<Command-Button-1>", self._on_command_click)
+
+    def _on_command_click(self, event: tk.Event) -> str:
+        index = self.file_listbox.nearest(event.y)
+        if self.file_listbox.selection_includes(index):
+            self.file_listbox.selection_clear(index)
+        else:
+            self.file_listbox.selection_set(index)
+        self.file_listbox.activate(index)
+        self.file_listbox.selection_anchor(index)
+        return "break"
+
     def _build_rule_panel(self, parent: ttk.Frame) -> None:
         rule_frame = ttk.LabelFrame(parent, text="이름 변경 규칙")
         rule_frame.pack(side=tk.LEFT, fill=tk.Y, padx=(6, 0))
